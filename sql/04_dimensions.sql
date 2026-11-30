@@ -1,12 +1,12 @@
 -- 04_dimensions.sql
 -- Dimension tables for the star schema.
 
--- Calendar 2014-2026 (context data starts in 2014, sales in 2020).
+-- Calendar 2009-2026 (SAMA loan data starts in 2009, sales in 2020).
 -- has_sales_data = false for quarters with no MOJ sales file (2025 Q2 is
 -- missing from the source: its published file repeats 2024 Q2).
 CREATE OR REPLACE TABLE dim_date AS
 WITH days AS (
-    SELECT d::DATE AS date FROM range(DATE '2014-01-01', DATE '2027-01-01', INTERVAL 1 DAY) t(d)
+    SELECT d::DATE AS date FROM range(DATE '2009-01-01', DATE '2027-01-01', INTERVAL 1 DAY) t(d)
 ),
 sales_quarters AS (
     SELECT DISTINCT date_trunc('quarter', deal_date)::DATE AS quarter_start FROM clean_sales

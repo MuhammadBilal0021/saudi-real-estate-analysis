@@ -22,7 +22,7 @@ def test_value_reconciles(con):
 
 
 def test_dim_date_span_and_labels(con):
-    assert scalar(con, "select min(date) from dim_date") == dt.date(2014, 1, 1)
+    assert scalar(con, "select min(date) from dim_date") == dt.date(2009, 1, 1)   # SAMA loan stock starts 2009
     assert scalar(con, "select max(date) from dim_date") == dt.date(2026, 12, 31)
     assert scalar(con, "select quarter_label from dim_date where date = '2024-05-10'") == "Q2 2024"
     assert scalar(con, "select quarter_start from dim_date where date = '2024-05-10'") == dt.date(2024, 4, 1)
