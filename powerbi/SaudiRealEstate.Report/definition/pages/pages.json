@@ -1,7 +1,12 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
-    "82f5c7527a68578e44ed"
+    "overview",
+    "regions",
+    "districts",
+    "segments",
+    "financing",
+    "quality"
   ],
-  "activePageName": "82f5c7527a68578e44ed"
+  "activePageName": "overview"
 }

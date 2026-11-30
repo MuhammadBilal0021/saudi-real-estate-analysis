@@ -10,3 +10,4 @@ __pycache__/
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
 powerbi/*.pbix
+powerbi/*.bak

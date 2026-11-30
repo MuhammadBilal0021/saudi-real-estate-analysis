@@ -1,0 +1,81 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "segments_04_donutChart",
+  "position": {
+    "x": 24,
+    "y": 108,
+    "z": 4000,
+    "width": 560,
+    "height": 450,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "donutChart",
+    "objects": {},
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of sales value by property class'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_classification"
+                    }
+                  },
+                  "Property": "classification_en"
+                }
+              },
+              "queryRef": "dim_classification.classification_en",
+              "nativeQueryRef": "classification_en",
+              "displayName": "Class"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Value (SAR bn)"
+                }
+              },
+              "queryRef": "_Measures.Total Value (SAR bn)",
+              "nativeQueryRef": "Total Value (SAR bn)",
+              "displayName": "Value (SAR bn)"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
