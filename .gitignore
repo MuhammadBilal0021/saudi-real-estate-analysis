@@ -1,0 +1,11 @@
+data/raw/
+data/clean/
+*.duckdb
+*.duckdb.wal
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+.pytest_cache/
+.superpowers/
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
