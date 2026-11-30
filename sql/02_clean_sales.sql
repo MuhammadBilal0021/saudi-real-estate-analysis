@@ -19,6 +19,9 @@
 CREATE OR REPLACE MACRO ar_key(s) AS
     regexp_replace(translate(replace(trim(s), 'ـ', ''), 'ةىأإآ', 'هيااا'), '\s+', ' ', 'g');
 
+-- City key additionally drops a leading "مدينة " ("city of"): 'مدينة المدينة المنورة' = 'المدينة المنورة'.
+CREATE OR REPLACE MACRO city_key(s) AS regexp_replace(ar_key(s), '^مدينه ', '');
+
 CREATE OR REPLACE TABLE region_map AS
 SELECT DISTINCT trim(variant) AS variant, canonical_ar AS region_ar, canonical_en AS region_en
 FROM read_csv('${REF}/region_mapping.csv', header = true, all_varchar = true);
@@ -81,13 +84,13 @@ QUALIFY row_number() OVER (PARTITION BY transaction_ref ORDER BY source_file DES
 -- Display spelling = most frequent raw spelling per normalised key.
 CREATE OR REPLACE TEMP TABLE city_display AS
 SELECT city_key, arg_max(city_raw, n) AS city_ar
-FROM (SELECT ar_key(city_raw) AS city_key, city_raw, count(*) AS n FROM sales_dedup GROUP BY ALL)
+FROM (SELECT city_key(city_raw) AS city_key, city_raw, count(*) AS n FROM sales_dedup GROUP BY ALL)
 GROUP BY city_key;
 
 CREATE OR REPLACE TEMP TABLE district_display AS
 SELECT city_key, district_key, arg_max(district_raw, n) AS district_ar
 FROM (
-    SELECT ar_key(city_raw) AS city_key, ar_key(district_raw) AS district_key, district_raw, count(*) AS n
+    SELECT city_key(city_raw) AS city_key, ar_key(district_raw) AS district_key, district_raw, count(*) AS n
     FROM sales_dedup GROUP BY ALL
 )
 GROUP BY city_key, district_key;
@@ -98,7 +101,7 @@ SELECT
     s.deal_date,
     s.region_en,
     s.region_ar,
-    ar_key(s.city_raw)                                       AS city_key,
+    city_key(s.city_raw)                                       AS city_key,
     c.city_ar,
     CASE WHEN coalesce(ar_key(s.district_raw), '') IN ('', ar_key('أخرى'))
          THEN 'Other' ELSE d.district_ar END                 AS district_ar,
@@ -118,5 +121,5 @@ SELECT
     CASE WHEN s.area_m2 > 0 THEN s.price_sar / s.area_m2 END AS price_per_m2,
     s.source_file
 FROM sales_dedup s
-JOIN city_display c     ON c.city_key = ar_key(s.city_raw)
-JOIN district_display d ON d.city_key = ar_key(s.city_raw) AND d.district_key = ar_key(s.district_raw);
+JOIN city_display c     ON c.city_key = city_key(s.city_raw)
+JOIN district_display d ON d.city_key = city_key(s.city_raw) AND d.district_key = ar_key(s.district_raw);

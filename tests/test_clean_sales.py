@@ -75,3 +75,8 @@ def test_row_loss_under_half_percent(con):
     rejects = scalar(con, "select count(*) from clean_sales_rejects")
     assert clean >= 0.995 * raw
     assert clean + rejects >= raw - 1   # every raw ref is either clean or rejected (NULL ref counted once)
+
+
+def test_city_of_prefix_merged(con):
+    # 'مدينة المدينة المنورة' (1,380 rows) is the same city as 'المدينة المنورة'
+    assert scalar(con, "select count(*) from clean_sales where city_ar like 'مدينة %'") == 0
