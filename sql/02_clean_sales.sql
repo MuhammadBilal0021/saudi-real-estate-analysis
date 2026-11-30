@@ -73,8 +73,9 @@ LEFT JOIN region_map m ON m.variant = u.region_raw;
 CREATE OR REPLACE TABLE clean_sales_rejects AS
 SELECT * FROM sales_checked WHERE reject_reason IS NOT NULL;
 
--- Keep one row per reference (latest source file wins; the duplicates found
--- in the source are byte-identical, so the choice does not change any value).
+-- Keep one row per reference; the latest-published file wins. Nearly all
+-- duplicates are identical; a handful of the 2024-Q2 deals re-published in
+-- the '2025-Q2' file carry corrected values, and the later copy is kept.
 CREATE OR REPLACE TEMP TABLE sales_dedup AS
 SELECT *
 FROM sales_checked
