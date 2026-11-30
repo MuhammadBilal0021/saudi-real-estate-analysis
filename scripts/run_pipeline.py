@@ -37,11 +37,14 @@ def run(db_path: Path = DB_PATH, upto: str | None = None, verbose: bool = False)
     (ROOT / "data" / "clean").mkdir(parents=True, exist_ok=True)
     # Cap memory so DuckDB spills to disk instead of failing on machines where
     # Power BI Desktop and a browser are also holding RAM.
-    con = duckdb.connect(str(db_path), config={"memory_limit": "1GB", "preserve_insertion_order": False})
+    con = duckdb.connect(str(db_path), config={"memory_limit": "512MB", "threads": 2, "preserve_insertion_order": False})
     try:
         for path in sorted(SQL_DIR.glob("*.sql")):
             started = time.perf_counter()
-            con.execute(render(path.read_text(encoding="utf-8")))
+            try:
+                con.execute(render(path.read_text(encoding="utf-8")))
+            except duckdb.Error as exc:
+                raise RuntimeError(f"{path.name} failed: {exc}") from exc
             if verbose:
                 print(f"{path.name:<28} {time.perf_counter() - started:6.1f}s")
             if upto and path.name.startswith(upto):
