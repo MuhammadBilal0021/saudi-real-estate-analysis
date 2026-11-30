@@ -22,7 +22,12 @@ SELECT
     month(date)                                                   AS month,
     strftime(date, '%b')                                          AS month_name,
     strftime(date, '%Y-%m')                                       AS year_month,
-    date_trunc('quarter', date)::DATE IN (SELECT quarter_start FROM sales_quarters) AS has_sales_data
+    date_trunc('quarter', date)::DATE IN (SELECT quarter_start FROM sales_quarters) AS has_sales_data,
+    -- Year-on-year growth is only fair when this quarter AND the same quarter
+    -- a year earlier both have sales data (2025 Q2 is missing in the source).
+    date_trunc('quarter', date)::DATE IN (SELECT quarter_start FROM sales_quarters)
+        AND (date_trunc('quarter', date) - INTERVAL 1 YEAR)::DATE IN (SELECT quarter_start FROM sales_quarters)
+        AS comparable_yoy
 FROM days;
 
 -- Region -> city -> district. English names for regions (mapping file) and

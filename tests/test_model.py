@@ -43,3 +43,13 @@ def test_deal_size_bands(con):
     assert bands == {"<500K", "500K-1M", "1M-2M", "2M-5M", "5M-20M", "20M+"}
     assert scalar(con, "select deal_size_band from fact_sales where transaction_ref = 18923186") == "<500K"
     assert scalar(con, "select deal_size_band_order from fact_sales where transaction_ref = 18923186") == 1
+
+
+def test_comparable_yoy_flag(con):
+    # 2025 Q2 has no data, so Q2 2025 and Q2 2026 can't be compared; Q2 2024 still compares with Q2 2023.
+    flags = dict(con.execute("select quarter_label, bool_and(comparable_yoy) from dim_date group by 1").fetchall())
+    assert flags["Q2 2025"] is False
+    assert flags["Q2 2024"] is True
+    assert flags["Q1 2025"] is True
+    assert flags["Q1 2020"] is False     # no 2019 sales data
+    assert flags["Q2 2026"] is False     # no 2026 Q2 data yet

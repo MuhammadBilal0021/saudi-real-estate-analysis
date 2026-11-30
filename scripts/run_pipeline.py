@@ -35,7 +35,9 @@ def render(sql: str) -> str:
 def run(db_path: Path = DB_PATH, upto: str | None = None, verbose: bool = False) -> None:
     """Execute sql/*.sql in order; stop after the file whose prefix equals `upto`."""
     (ROOT / "data" / "clean").mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(db_path))
+    # Cap memory so DuckDB spills to disk instead of failing on machines where
+    # Power BI Desktop and a browser are also holding RAM.
+    con = duckdb.connect(str(db_path), config={"memory_limit": "1GB", "preserve_insertion_order": False})
     try:
         for path in sorted(SQL_DIR.glob("*.sql")):
             started = time.perf_counter()
