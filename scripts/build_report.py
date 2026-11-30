@@ -183,6 +183,7 @@ def overview() -> Page:
         [("Riyadh city alone is 44% of all sales value", BOLD), (" and Riyadh + Jeddah are 61%. The market is highly concentrated in two cities.", BODY)],
         [("2024 was the peak year: ", BOLD), ("value rose 39% vs 2023 on comparable quarters.", BODY)],
         [("2025 cooled: ", BOLD), ("value −23% and deals −21% vs 2024 (Q1, Q3, Q4 compared), while the median price per m² held flat (−0.5%). Fewer deals, not cheaper ones.", BODY)],
+        [("Median price per m² tripled since 2020, but the official index rose only ~24% (2021–25): ", BOLD), ("most of the jump is a change in what is sold, not like-for-like inflation.", BODY)],
         [("* YoY compares only quarters published in both years and shows 2025 unless one year is selected.", SMALL)],
     ])
     return p
@@ -276,7 +277,7 @@ def segments() -> Page:
           query=roles(Category=[column("dim_date", "year")],
                       Series=[proj(column("fact_sales", "deal_size_band"), "Deal size (SAR)")],
                       Y=[proj(measure("Deals"), "Deals")]),
-          sort=YEAR_SORT, title="Deal-size mix: the share of deals above SAR 1M keeps growing", objects=CAT_AXIS)
+          sort=YEAR_SORT, title="Deals are getting bigger: deals of SAR 1M+ rose from 12% (2020) to 21% (2025)", objects=CAT_AXIS)
     return p
 
 
@@ -293,7 +294,7 @@ def financing() -> Page:
           query=roles(Category=[column("dim_date", "year")],
                       Y=[proj(measure("New Mortgage Finance (SAR bn)"), "New mortgages (SAR bn)")],
                       Y2=[proj(measure("Deals"), "MOJ deals")]),
-          sort=YEAR_SORT, title="New residential mortgages peaked in 2020–21, then fell with rising rates",
+          sort=YEAR_SORT, title="New residential mortgages halved after 2021 (bars) while MOJ deals held up better (line)",
           objects=CAT_AXIS)
     p.add("lineChart", M + half + G, top, half, 400,
           query=roles(Category=[column("dim_date", "quarter_label")],

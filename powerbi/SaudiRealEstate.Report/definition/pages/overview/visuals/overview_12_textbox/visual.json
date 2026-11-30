@@ -88,6 +88,25 @@
               {
                 "textRuns": [
                   {
+                    "value": "Median price per m² tripled since 2020, but the official index rose only ~24% (2021–25): ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "most of the jump is a change in what is sold, not like-for-like inflation.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "* YoY compares only quarters published in both years and shows 2025 unless one year is selected.",
                     "textStyle": {
                       "fontSize": "9pt",

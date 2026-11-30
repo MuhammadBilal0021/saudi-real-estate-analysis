@@ -60,7 +60,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'New residential mortgages peaked in 2020–21, then fell with rising rates'"
+                  "Value": "'New residential mortgages halved after 2021 (bars) while MOJ deals held up better (line)'"
                 }
               }
             }
