@@ -1,0 +1,18 @@
+table quality_summary
+	lineageTag: 8af48208-6f3e-4e4c-9a25-29ad0ab834b2
+
+	column check_name
+		dataType: string
+		lineageTag: f5ba467f-efc8-48fc-bc36-56e323179883
+		sourceColumn: check_name
+
+	column value
+		dataType: double
+		lineageTag: 424d03f0-1f00-4526-ad16-0c008b60edce
+		summarizeBy: sum
+		sourceColumn: value
+
+	partition quality_summary = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\quality_summary.parquet")) in Source
+

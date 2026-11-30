@@ -1,0 +1,36 @@
+relationship sales_date
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship sales_location
+	fromColumn: fact_sales.location_key
+	toColumn: dim_location.location_key
+
+relationship sales_classification
+	fromColumn: fact_sales.classification_key
+	toColumn: dim_classification.classification_key
+
+relationship location_region
+	fromColumn: dim_location.region_en
+	toColumn: dim_region.region_en
+
+relationship mortgages_date
+	fromColumn: fact_mortgages_q.quarter_start
+	toColumn: dim_date.date
+
+relationship index_date
+	fromColumn: fact_price_index_q.quarter_start
+	toColumn: dim_date.date
+
+relationship index_region
+	fromColumn: fact_price_index_q.region_en
+	toColumn: dim_region.region_en
+
+relationship rent_date
+	fromColumn: fact_rent.quarter_start
+	toColumn: dim_date.date
+
+relationship rent_region
+	fromColumn: fact_rent.region_en
+	toColumn: dim_region.region_en
+

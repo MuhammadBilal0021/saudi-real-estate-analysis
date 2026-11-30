@@ -1,0 +1,46 @@
+table fact_rent
+	lineageTag: 6cea4b38-01c6-4b12-a0a4-c3cdd6ed798f
+
+	column quarter_start
+		dataType: dateTime
+		isHidden
+		lineageTag: 0fe71d83-8ce8-4b15-b665-5b6cf5339f7b
+		sourceColumn: quarter_start
+
+	column region_en
+		dataType: string
+		isHidden
+		lineageTag: a1f44ada-151a-44f0-87ea-d3643fb8aaec
+		sourceColumn: region_en
+
+	column city_ar
+		dataType: string
+		lineageTag: 213bce2b-7692-4b1e-80ad-7a9a11a3195b
+		sourceColumn: city_ar
+
+	column property_type_ar
+		dataType: string
+		lineageTag: 546b49a7-3ffd-4d3b-9ec4-4a448257f8e6
+		sourceColumn: property_type_ar
+
+	column segment
+		dataType: string
+		lineageTag: 2e905f70-ce2f-448d-ab6b-f38ba157c5af
+		sourceColumn: segment
+
+	column deals
+		dataType: int64
+		isHidden
+		lineageTag: b21eac44-dfcf-4d8e-9510-4a213b05db89
+		sourceColumn: deals
+
+	column avg_rent_sar
+		dataType: double
+		isHidden
+		lineageTag: f9f592e1-32ce-4caa-8d87-df923b233010
+		sourceColumn: avg_rent_sar
+
+	partition fact_rent = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\fact_rent.parquet")), Cols = Table.RemoveColumns(Source, {"source_file"}) in Cols
+

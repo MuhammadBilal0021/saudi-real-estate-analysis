@@ -1,0 +1,82 @@
+table dim_date
+	lineageTag: b3bc45d9-5dd5-4ebf-afe5-d61646e79f19
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 533a0052-732f-45ea-8311-ed4b5e4ef626
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column date
+		dataType: dateTime
+		isUnique
+		formatString: yyyy-mm-dd
+		lineageTag: 907d20db-0949-4053-87a4-cf29e2c8c6de
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		lineageTag: e4ef186c-21b2-4d2a-9cb3-900b26c7afe5
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		lineageTag: 4e0f5ebf-55e3-4b69-8f6d-74665eeca9ee
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column quarter_label
+		dataType: string
+		lineageTag: 2a96ae4f-04ca-4a9f-adfc-a465d165d067
+		sourceColumn: quarter_label
+		sortByColumn: quarter_sort
+
+	column quarter_sort
+		dataType: int64
+		isHidden
+		lineageTag: 6e78d263-0da6-4ba4-a48f-1a9bc246449a
+		summarizeBy: none
+		sourceColumn: quarter_sort
+
+	column quarter_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a788d51a-592e-497d-9cc5-7c7ba8deefdc
+		sourceColumn: quarter_start
+
+	column month
+		dataType: int64
+		isHidden
+		lineageTag: 30b6c851-3103-4d5f-a228-1bfb2b02c016
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_name
+		dataType: string
+		lineageTag: de991584-4b6d-4c4a-aa5d-0d5340024007
+		sourceColumn: month_name
+		sortByColumn: month
+
+	column year_month
+		dataType: string
+		lineageTag: 5de33a94-6663-4237-b807-d4dc1cf33560
+		sourceColumn: year_month
+
+	column has_sales_data
+		dataType: boolean
+		lineageTag: 58a1dcee-b444-4d4b-b30c-453c403ac8db
+		sourceColumn: has_sales_data
+
+	/// TRUE when this quarter and the same quarter a year earlier both have MOJ sales data. Used by YoY measures (2025 Q2 is missing from the source).
+	column comparable_yoy
+		dataType: boolean
+		lineageTag: 8092470b-eed6-4963-8f73-70d255171466
+		sourceColumn: comparable_yoy
+
+	partition dim_date = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet")) in Source
+

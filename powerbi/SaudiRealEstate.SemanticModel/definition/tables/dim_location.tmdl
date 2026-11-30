@@ -1,0 +1,45 @@
+table dim_location
+	lineageTag: dbf36528-be5b-4f5e-a6a4-28a3c7d54c46
+
+	column location_key
+		dataType: int64
+		isHidden
+		lineageTag: 6c284cd3-afa9-4b42-a05d-67e57c6facba
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column region_en
+		dataType: string
+		lineageTag: dfbe8ae0-2f7d-4a44-976a-275d55afd082
+		sourceColumn: region_en
+
+	column region_ar
+		dataType: string
+		lineageTag: 54c6c806-2954-417c-93f2-7d5ce5f3fa0c
+		sourceColumn: region_ar
+
+	column city_key
+		dataType: string
+		isHidden
+		lineageTag: fb2838f8-b0d3-4936-b19a-75d20817b798
+		sourceColumn: city_key
+
+	column city_ar
+		dataType: string
+		lineageTag: c8d55d54-658d-4f8b-8a77-1b959e5e9dc8
+		sourceColumn: city_ar
+
+	column city_en
+		dataType: string
+		lineageTag: 6166bef5-294a-4e45-9e3a-941c0658a86a
+		sourceColumn: city_en
+
+	column district_ar
+		dataType: string
+		lineageTag: f0b6ec63-178d-4508-ab93-103301656aa0
+		sourceColumn: district_ar
+
+	partition dim_location = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\dim_location.parquet")) in Source
+

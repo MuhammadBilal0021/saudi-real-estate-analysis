@@ -1,0 +1,94 @@
+table fact_sales
+	lineageTag: 5fbb5cd3-921e-4f9f-b30c-db9f7aee7281
+
+	column transaction_ref
+		dataType: int64
+		isHidden
+		lineageTag: 1519f8e8-d386-4066-9c65-bdcd5b8c3cfb
+		summarizeBy: none
+		sourceColumn: transaction_ref
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 6ba1941f-2b15-4669-80cb-e330e657a8d1
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column location_key
+		dataType: int64
+		isHidden
+		lineageTag: 43ad4f0a-4913-4a29-b8db-b7155279764f
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column classification_key
+		dataType: int64
+		isHidden
+		lineageTag: 25aab37f-e301-4567-81b3-babf1f644bc2
+		summarizeBy: none
+		sourceColumn: classification_key
+
+	column property_count
+		dataType: int64
+		isHidden
+		lineageTag: 1f7b00b0-fa12-40fe-bd77-aba865b06d51
+		sourceColumn: property_count
+
+	column price_sar
+		dataType: double
+		isHidden
+		lineageTag: db3f4fde-1533-4546-93e5-1f32ac08a6a5
+		sourceColumn: price_sar
+
+	column value_sar
+		dataType: double
+		isHidden
+		lineageTag: 3fa5e870-a141-416a-a58b-a4950d394ea1
+		sourceColumn: value_sar
+
+	column area_m2
+		dataType: double
+		isHidden
+		lineageTag: e84e56ef-7786-44c1-818a-4000c3737c44
+		sourceColumn: area_m2
+
+	column price_per_m2
+		dataType: double
+		isHidden
+		lineageTag: a71b5504-977d-4587-bcf9-ef37412ded10
+		sourceColumn: price_per_m2
+
+	column deal_size_band
+		dataType: string
+		lineageTag: 404af577-c2cd-4518-9726-3673756bce4a
+		sourceColumn: deal_size_band
+		sortByColumn: deal_size_band_order
+
+	column deal_size_band_order
+		dataType: int64
+		isHidden
+		lineageTag: 553d4891-8263-49a1-bafd-22de389d9820
+		summarizeBy: none
+		sourceColumn: deal_size_band_order
+
+	column is_outlier
+		dataType: boolean
+		lineageTag: 614b0d9c-7c60-4aa3-ae02-f5e417172277
+		sourceColumn: is_outlier
+
+	column outlier_reason
+		dataType: string
+		lineageTag: 76b1ca32-6cc3-492d-89be-884aa91441e0
+		sourceColumn: outlier_reason
+
+	column property_type_ar
+		dataType: string
+		isHidden
+		lineageTag: 18e50a6c-ef15-465c-903b-3c5d217ff870
+		sourceColumn: property_type_ar
+
+	partition fact_sales = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\fact_sales.parquet")) in Source
+

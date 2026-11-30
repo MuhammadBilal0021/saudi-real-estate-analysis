@@ -1,0 +1,36 @@
+table fact_mortgages_q
+	lineageTag: 5dad08eb-e477-4152-998c-44e47cce5ffc
+
+	column quarter_start
+		dataType: dateTime
+		isHidden
+		lineageTag: f283d7f2-e2ea-4d23-9a74-30a2c1ad830f
+		sourceColumn: quarter_start
+
+	column source_table
+		dataType: string
+		isHidden
+		lineageTag: 0c431911-58b6-46db-9aa2-50a3dd857f84
+		sourceColumn: source_table
+
+	column segment
+		dataType: string
+		lineageTag: e0c8c4bc-95d1-4358-a258-f9fb32912b7b
+		sourceColumn: segment
+
+	column measure
+		dataType: string
+		isHidden
+		lineageTag: 02879d40-b00a-45c7-9e34-5e3c67059093
+		sourceColumn: measure
+
+	column value
+		dataType: double
+		isHidden
+		lineageTag: 52ecf0cd-0bc9-420c-b75b-02f1ba165209
+		sourceColumn: value
+
+	partition fact_mortgages_q = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\fact_mortgages_q.parquet")) in Source
+
