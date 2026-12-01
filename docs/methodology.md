@@ -25,7 +25,7 @@ Row counts (from `quality_summary`): 1,444,719 raw rows → 13 rejected (blank l
 
 | Problem | Evidence | Handling |
 |---|---|---|
-| The file published as **2025 Q2 contains the 2024 Q2 deals** | Its dates run 2024-04-01 → 2024-06-30; 47,212 references appear in both files | De-duplicate on reference (later copy kept: a handful carry corrected values). 2025 Q2 is a gap; `dim_date.comparable_yoy` makes year-on-year measures compare only quarters published in both years |
+| The file published as **2025 Q2 contains the 2024 Q2 deals** | Its dates run 2024-04-01 → 2024-06-30; 47,211 references appear in both files | De-duplicate on reference (later copy kept: a handful carry corrected values). 2025 Q2 is a gap; `dim_date.comparable_yoy` makes year-on-year measures compare only quarters published in both years |
 | **Multi-parcel deals repeat the whole price on every parcel row** | e.g. one SAR 31.8 bn Riyadh deal on two rows; one SAR 13.0 bn deal on many rows (2020) | Rows sharing (date, city, price) with price ≥ SAR 10M: first row keeps the value, others get `value_sar = 0`. Removes **SAR 147.7 bn** of double-counted value. Below 10M identical prices are genuine (developers sell identical units at one price) |
 | Three file layouts | 2023 Q1: 13 columns, `M/D/YYYY`; 2023 Q2–Q3: extra property-type column | Separate parse per layout, unioned by name |
 | Region spelling variants | 33 variants (e.g. `منطقة مكة المكرمه` / `منطقة مكة المكرمة`) | `data/reference/region_mapping.csv` |
@@ -63,35 +63,47 @@ EVALUATE ROW("value_yoy", CALCULATE([Value YoY %], dim_date[year] = 2024),
              "value_bn",  CALCULATE([Total Value (SAR bn)], dim_date[year] = 2024))
 ```
 
-### F3. 2025 cooled in volume, not in price
+### F3. 2025 cooled in activity while official prices kept rising slowly
 
-On comparable quarters (Q1, Q3, Q4): value −22.6%, deals −20.9%, median price per m² −0.5%.
+On comparable quarters (Q1, Q3, Q4): value −22.6%, deals −20.9%. The official
+GASTAT price index (2023 = 100) was still +2.3% in 2025. Prices are judged by the
+index, not by the raw median (see F4).
 
 ```dax
 EVALUATE ROW("value_yoy", CALCULATE([Value YoY %], dim_date[year] = 2025),
              "deals_yoy", CALCULATE([Deals YoY %], dim_date[year] = 2025),
-             "ppm_yoy",   CALCULATE([Median Price per m² YoY %], dim_date[year] = 2025))
+             "index_yoy", CALCULATE([Price Index YoY %], dim_date[year] = 2025))
 ```
 
-### F4. Median price per m² tripled, but like-for-like prices rose ~24%
+### F4. The raw median price per m² is not a price index
 
-Median residential price per m²: 340 SAR (2020) → 1,000 SAR (2025). The official
-GASTAT index (via KAPSARC, 2023 = 100) rose from 84.7 (2021) to 104.6 (2025), +23.5%.
-The gap means most of the jump in the raw median is a change in **what** is sold
-(more built units and serviced plots, fewer cheap raw-land parcels), not
-like-for-like inflation. Raw medians must not be read as a price index.
+Same window on both sides (2021 → 2025): the median residential price per m² rose
+from 450 to 1,000 SAR (2.2×), while the official general index rose from 84.7 to
+104.6 (+23.5%). The official residential sub-indices (2014 = 100) moved even less
+from 2020 to 2024: residential +6.6%, plots +5.9%, apartments +5.1%, villas −2.4%,
+while the raw residential median went from 340 to 1,000 SAR over the same years.
+
+No official sub-type rose anywhere near as fast as the raw median, so the jump is
+**most likely a shift in where and what is sold** (for example more sales in pricier
+urban districts or serviced plots) rather than like-for-like inflation. The MOJ data
+has no land vs building split, so the exact mix cannot be measured here. Raw medians
+are therefore used to compare places and segments within a period, not as a price trend.
 
 ```dax
-EVALUATE ROW(
-  "res_ppm_2020", CALCULATE([Median Price per m²], dim_date[year] = 2020, dim_classification[classification_en] = "Residential"),
-  "res_ppm_2025", CALCULATE([Median Price per m²], dim_date[year] = 2025, dim_classification[classification_en] = "Residential"),
-  "index_2021", CALCULATE([Price Index (2023=100)], dim_date[year] = 2021),
-  "index_2025", CALCULATE([Price Index (2023=100)], dim_date[year] = 2025))
+DEFINE MEASURE _Measures[Sub14] = CALCULATE ( AVERAGE ( fact_price_index_q[index_value] ),
+    fact_price_index_q[base_year] = 2014, fact_price_index_q[region_en] = "Kingdom" )
+EVALUATE ADDCOLUMNS ( FILTER ( VALUES ( dim_date[year] ), dim_date[year] IN { 2020, 2021, 2024, 2025 } ),
+  "res_median", CALCULATE ( [Median Price per m²], dim_classification[classification_en] = "Residential" ),
+  "general_2023base", [Price Index (2023=100)],
+  "residential_2014base", CALCULATE ( [Sub14], fact_price_index_q[item] = "Residential" ),
+  "plot_2014base", CALCULATE ( [Sub14], fact_price_index_q[item] = "Residential: Plot" ),
+  "villa_2014base", CALCULATE ( [Sub14], fact_price_index_q[item] = "Residential: Villa" ),
+  "apartment_2014base", CALCULATE ( [Sub14], fact_price_index_q[item] = "Residential: Apartment" ) )
 ```
 ```sql
 SELECT date_key // 10000 AS yr, median(price_per_m2)
 FROM fact_sales WHERE NOT is_outlier AND classification_key = 1
-  AND date_key // 10000 IN (2020, 2025) GROUP BY 1;            -- 339.69, 1000.0
+  AND date_key // 10000 IN (2020, 2021, 2025) GROUP BY 1;      -- 339.69, 450.0, 1000.0
 ```
 
 ### F5. Emerging cities: Muhayil Asir, Taif and Rabigh

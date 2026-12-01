@@ -53,3 +53,12 @@ def test_comparable_yoy_flag(con):
     assert flags["Q1 2025"] is True
     assert flags["Q1 2020"] is False     # no 2019 sales data
     assert flags["Q2 2026"] is False     # no 2026 Q2 data yet
+
+
+def test_latest_quarter_is_provisional(con):
+    # The most recent published quarter (2026 Q1, half the deals of 2025 Q1) may be
+    # incomplete, so it must not be used for year-on-year comparisons.
+    flags = dict(con.execute("select quarter_label, bool_and(comparable_yoy) from dim_date group by 1").fetchall())
+    assert flags["Q1 2026"] is False
+    assert scalar(con, "select bool_and(is_provisional) from dim_date where quarter_label = 'Q1 2026'")
+    assert scalar(con, "select bool_or(is_provisional) from dim_date where year < 2026") is False

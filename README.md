@@ -25,8 +25,8 @@ independently validated in Python, and modelled in Power BI.
 |---|---|---|
 | 1 | **Two cities hold 61% of all sales value.** Riyadh city is 43.6%, Jeddah 17.0%; Riyadh region alone is 49.9%. | [F1](docs/methodology.md#f1-two-cities-hold-61-of-all-sales-value) |
 | 2 | **2024 was the peak:** value +38.8% and deals +35.8% vs 2023, SAR 279 bn in the year. | [F2](docs/methodology.md#f2-2024-was-the-peak-year) |
-| 3 | **2025 cooled in volume, not price:** value −22.6%, deals −20.9%, but median price per m² −0.5% (comparable quarters). | [F3](docs/methodology.md#f3-2025-cooled-in-volume-not-in-price) |
-| 4 | **The raw median price per m² tripled (340 → 1,000 SAR), but the official index rose only ~24%.** Most of the jump is a change in *what* is sold, not like-for-like inflation, so raw medians must not be read as a price index. | [F4](docs/methodology.md#f4-median-price-per-m-tripled-but-like-for-like-prices-rose-24) |
+| 3 | **2025 cooled in activity:** value −22.6% and deals −20.9% vs 2024 (comparable quarters), while the official price index still rose 2.3%. | [F3](docs/methodology.md#f3-2025-cooled-in-activity-while-official-prices-kept-rising-slowly) |
+| 4 | **The raw median price per m² is not a price index.** From 2021 to 2025 it rose 2.2× (450 → 1,000 SAR) while the official index rose 23.5%; official residential sub-indices (plots, villas, apartments) rose at most ~6% from 2020 to 2024. The jump is most likely a shift in where and what is sold, not like-for-like inflation. | [F4](docs/methodology.md#f4-the-raw-median-price-per-m-is-not-a-price-index) |
 | 5 | **Emerging cities:** Muhayil Asir (+34%/yr), Taif (+31%/yr) and Rabigh (+27%/yr) lead residential price growth among lower-priced cities (2021 → 2025). | [F5](docs/methodology.md#f5-emerging-cities-muhayil-asir-taif-and-rabigh) |
 | 6 | **New mortgages halved after 2021** (SAR 152.5 bn → 77.7 bn in 2023) while banks' real-estate loan book more than doubled (SAR 428 bn → 951 bn, 2020 → 2025). | [F6](docs/methodology.md#f6-mortgage-lending-halved-after-2021-while-the-loan-book-doubled) |
 | 7 | **Deals are getting bigger:** deals of SAR 1M+ rose from 11.7% to 21.0% of all deals; the median deal doubled to SAR 420,000. | [F7](docs/methodology.md#f7-deals-are-getting-bigger) |
@@ -36,7 +36,7 @@ and was checked in both Power BI and DuckDB.
 
 ## Data problems found (and fixed)
 
-- **The file published as "2025 Q2" is a copy of 2024 Q2.** 47,212 transactions appeared twice;
+- **The file published as "2025 Q2" is a copy of 2024 Q2.** 47,211 transactions appeared twice;
   they are de-duplicated, 2025 Q2 is treated as missing, and every year-on-year measure compares
   only quarters published in both years.
 - **Portfolio deals repeat the full price on every parcel row.** Counting them once removes

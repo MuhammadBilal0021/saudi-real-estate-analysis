@@ -183,8 +183,8 @@ def overview() -> Page:
         [("Key insights", {**H1, "fontSize": "14pt"})],
         [("Riyadh city alone is 44% of all sales value", BOLD), (" and Riyadh + Jeddah are 61%. The market is highly concentrated in two cities.", BODY)],
         [("2024 was the peak year: ", BOLD), ("value rose 39% vs 2023 on comparable quarters.", BODY)],
-        [("2025 cooled: ", BOLD), ("value −23% and deals −21% vs 2024 (Q1, Q3, Q4 compared), while the median price per m² held flat (−0.5%). Fewer deals, not cheaper ones.", BODY)],
-        [("Median price per m² tripled since 2020, but the official index rose only ~24% (2021–25): ", BOLD), ("most of the jump is a change in what is sold, not like-for-like inflation.", BODY)],
+        [("2025 cooled in activity: ", BOLD), ("value −23% and deals −21% vs 2024 (Q1, Q3, Q4 compared), while the official price index still rose 2.3%.", BODY)],
+        [("The raw median price per m² is not a price index: ", BOLD), ("it rose 2.2× in 2021–25 while the official index rose 24%, most likely because of a shift in where and what is sold.", BODY)],
         [("* YoY compares only quarters published in both years and shows 2025 unless one year is selected.", SMALL)],
     ])
     return p
@@ -335,7 +335,7 @@ def quality() -> Page:
         [("Method", {**H1, "fontSize": "14pt"})],
         [("Pipeline: ", BOLD), ("25 raw MOJ CSV files → DuckDB SQL (types, two date formats, 33 region spellings → 13 regions, Arabic spelling variants merged, de-duplication) → Parquet → Power BI. An independent pandas recount matches the SQL output within 0.06% for every year × region.", BODY)],
         [("Outliers (flagged, not deleted): ", BOLD), ("multi-parcel deals that repeat the full price on each parcel (≥ SAR 10M; ~148 bn SAR of double-counted value removed), areas ≤ 10 m², and price per m² outside 1.5 × IQR per city, class and year. Price measures exclude outliers; counts and value include every real deal.", BODY)],
-        [("Caveats: ", BOLD), ("2025 Q2 not published; 2023 volumes fall ~35% vs 2021 (market slowdown or collection change); 2026 Q1 may be incomplete; price per m² mixes land and buildings, so long-run growth partly reflects mix.", BODY)],
+        [("Caveats: ", BOLD), ("2025 Q2 not published; 2023 volumes fall ~35% vs 2021 (market slowdown or collection change); 2026 Q1 may be incomplete and is excluded from YoY; price per m² mixes land and buildings, so use the official index for price trends.", BODY)],
         [("Sources: Ministry of Justice, REGA, KAPSARC (GASTAT index), SAMA — Saudi National Open Data Portal, KSA Open Data License; mirrored by github.com/civillizard/Saudi-Real-Estate-Data.", SMALL)],
     ])
     return p

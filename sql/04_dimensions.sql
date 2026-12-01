@@ -23,10 +23,16 @@ SELECT
     strftime(date, '%b')                                          AS month_name,
     strftime(date, '%Y-%m')                                       AS year_month,
     date_trunc('quarter', date)::DATE IN (SELECT quarter_start FROM sales_quarters) AS has_sales_data,
+    -- The most recent published quarter is provisional: the latest MOJ file
+    -- (2026 Q1) holds about half the deals of the same quarter a year earlier
+    -- and may be incomplete.
+    date_trunc('quarter', date)::DATE = (SELECT max(quarter_start) FROM sales_quarters) AS is_provisional,
     -- Year-on-year growth is only fair when this quarter AND the same quarter
-    -- a year earlier both have sales data (2025 Q2 is missing in the source).
+    -- a year earlier both have sales data (2025 Q2 is missing in the source),
+    -- and this quarter is not provisional.
     date_trunc('quarter', date)::DATE IN (SELECT quarter_start FROM sales_quarters)
         AND (date_trunc('quarter', date) - INTERVAL 1 YEAR)::DATE IN (SELECT quarter_start FROM sales_quarters)
+        AND date_trunc('quarter', date)::DATE < (SELECT max(quarter_start) FROM sales_quarters)
         AS comparable_yoy
 FROM days;
 

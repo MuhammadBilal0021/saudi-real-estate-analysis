@@ -76,6 +76,12 @@ table dim_date
 		lineageTag: 8092470b-eed6-4963-8f73-70d255171466
 		sourceColumn: comparable_yoy
 
+	/// TRUE for the most recent published quarter (2026 Q1), which may be incomplete and is excluded from year-on-year comparisons.
+	column is_provisional
+		dataType: boolean
+		lineageTag: 16e892e1-256a-450f-b977-9be0286cd1d1
+		sourceColumn: is_provisional
+
 	partition dim_date = m
 		mode: import
 		source = let Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet")) in Source

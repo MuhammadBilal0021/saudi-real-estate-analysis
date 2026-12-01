@@ -43,35 +43,35 @@ table _Measures
 		displayFolder: Price
 		lineageTag: 68ce1e05-36b8-432e-b6d6-9598dc64f089
 
-	/// Year-on-year change in deals for the selected year (2025 if none), using only quarters published in both years. 2025 compares Q1, Q3, Q4 because 2025 Q2 is missing.
+	/// Year-on-year change in deals for the selected year (2025 when no year is selected; blank when several years are selected), using only quarters published in both years and excluding the provisional latest quarter.
 	measure 'Deals YoY %' =
-			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), 2025 )
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
 			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
 			VAR Cur = CALCULATE ( [Deals], CompDates )
 			VAR Prev = CALCULATE ( [Deals], SAMEPERIODLASTYEAR ( CompDates ) )
-			RETURN DIVIDE ( Cur - Prev, Prev )
+			RETURN IF ( NOT ISBLANK ( Y ), DIVIDE ( Cur - Prev, Prev ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
 		lineageTag: 20ff4e68-8aba-40dd-90da-0041e13dcfef
 
-	/// Year-on-year value change for the selected year (2025 if none), comparable quarters only.
+	/// Year-on-year value change for the selected year (2025 when no year is selected; blank when several are), comparable quarters only.
 	measure 'Value YoY %' =
-			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), 2025 )
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
 			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
 			VAR Cur = CALCULATE ( [Total Value (SAR)], CompDates )
 			VAR Prev = CALCULATE ( [Total Value (SAR)], SAMEPERIODLASTYEAR ( CompDates ) )
-			RETURN DIVIDE ( Cur - Prev, Prev )
+			RETURN IF ( NOT ISBLANK ( Y ), DIVIDE ( Cur - Prev, Prev ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
 		lineageTag: 846acdab-6218-47bd-a16e-08191040624c
 
-	/// Year-on-year change in median price per m² for the selected year (2025 if none), comparable quarters only.
+	/// Year-on-year change in median price per m² for the selected year (2025 when no year is selected; blank when several are), comparable quarters only.
 	measure 'Median Price per m² YoY %' =
-			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), 2025 )
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
 			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
 			VAR Cur = CALCULATE ( [Median Price per m²], CompDates )
 			VAR Prev = CALCULATE ( [Median Price per m²], SAMEPERIODLASTYEAR ( CompDates ) )
-			RETURN IF ( NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+			RETURN IF ( NOT ISBLANK ( Y ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
 		lineageTag: 5aad6472-2ac4-40b0-9205-d4c781f2081d

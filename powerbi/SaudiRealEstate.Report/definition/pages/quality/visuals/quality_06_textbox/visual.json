@@ -77,7 +77,7 @@
                     }
                   },
                   {
-                    "value": "2025 Q2 not published; 2023 volumes fall ~35% vs 2021 (market slowdown or collection change); 2026 Q1 may be incomplete; price per m² mixes land and buildings, so long-run growth partly reflects mix.",
+                    "value": "2025 Q2 not published; 2023 volumes fall ~35% vs 2021 (market slowdown or collection change); 2026 Q1 may be incomplete and is excluded from YoY; price per m² mixes land and buildings, so use the official index for price trends.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "color": "#1F2933"
