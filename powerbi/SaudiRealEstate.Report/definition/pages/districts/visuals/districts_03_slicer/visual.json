@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "districts_03_slicer",
+  "position": {
+    "x": 1696,
+    "y": 16,
+    "z": 3000,
+    "width": 200,
+    "height": 76,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "slicer",
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_classification"
+                    }
+                  },
+                  "Property": "classification_en"
+                }
+              },
+              "queryRef": "dim_classification.classification_en",
+              "nativeQueryRef": "classification_en",
+              "displayName": "Property class"
+            }
+          ]
+        }
+      }
+    },
+    "syncGroup": {
+      "groupName": "class",
+      "fieldChanges": true,
+      "filterChanges": true
+    }
+  }
+}

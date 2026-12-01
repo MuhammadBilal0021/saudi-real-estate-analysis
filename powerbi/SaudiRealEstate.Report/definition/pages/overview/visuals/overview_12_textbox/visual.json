@@ -1,0 +1,166 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "overview_12_textbox",
+  "position": {
+    "x": 1220,
+    "y": 660,
+    "z": 12000,
+    "width": 676,
+    "height": 396,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Key insights",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "14pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Riyadh city alone is 44% of all sales value",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": " and Riyadh + Jeddah are 61%. The market is highly concentrated in two cities.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2024 was the peak year: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "value rose 39% vs 2023 on comparable quarters.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "2025 cooled in activity: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "value −23% and deals −21% vs 2024 (Q1, Q3, Q4 compared), while the official price index still rose 2.3%.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The raw median price per m² is not a price index: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "it rose 2.2× in 2021–25 while the official index rose 24%, most likely because of a shift in where and what is sold.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "* YoY compares only quarters published in both years and shows 2025 unless one year is selected.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#52606D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

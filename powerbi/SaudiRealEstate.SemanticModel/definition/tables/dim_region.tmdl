@@ -1,0 +1,17 @@
+table dim_region
+	lineageTag: d04492f6-4909-448f-8e68-b7b4932439fc
+
+	column region_en
+		dataType: string
+		lineageTag: a77b9153-078e-42b6-a261-258a9e1ccda5
+		sourceColumn: region_en
+
+	column region_ar
+		dataType: string
+		lineageTag: c815423b-db92-44fa-857f-b52ba8606905
+		sourceColumn: region_ar
+
+	partition dim_region = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\dim_location.parquet")), Regions = Table.Distinct(Table.SelectColumns(Source, {"region_en", "region_ar"}), {"region_en"}) in Regions
+

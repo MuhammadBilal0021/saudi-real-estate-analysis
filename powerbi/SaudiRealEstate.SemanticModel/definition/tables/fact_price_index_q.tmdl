@@ -1,0 +1,37 @@
+table fact_price_index_q
+	lineageTag: c93cb500-4f48-4b28-bd59-24e194b128db
+
+	column quarter_start
+		dataType: dateTime
+		isHidden
+		lineageTag: f0046f88-6fb3-44c6-a6a9-c0a4ab852b36
+		sourceColumn: quarter_start
+
+	column region_en
+		dataType: string
+		isHidden
+		lineageTag: e8eab2a7-fda5-4b35-a0b6-8ff1f46e4baa
+		sourceColumn: region_en
+
+	column item
+		dataType: string
+		lineageTag: c2a7ceb5-5398-490e-a007-3ddec8f7e170
+		sourceColumn: item
+
+	column index_value
+		dataType: double
+		isHidden
+		lineageTag: 8fe56250-5f8e-4f5c-a511-d70e5392fc44
+		sourceColumn: index_value
+
+	column base_year
+		dataType: int64
+		isHidden
+		lineageTag: c055ee4c-8688-4002-b184-b14d08eb2ffe
+		summarizeBy: none
+		sourceColumn: base_year
+
+	partition fact_price_index_q = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\fact_price_index_q.parquet")) in Source
+

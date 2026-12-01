@@ -9,3 +9,5 @@ __pycache__/
 .superpowers/
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
+powerbi/*.pbix
+powerbi/*.bak

@@ -1,0 +1,140 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "districts_09_tableEx",
+  "position": {
+    "x": 940,
+    "y": 244,
+    "z": 9000,
+    "width": 956,
+    "height": 812,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "objects": {},
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Districts by median price per m² (districts with 30+ clean deals)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_location"
+                    }
+                  },
+                  "Property": "district_ar"
+                }
+              },
+              "queryRef": "dim_location.district_ar",
+              "nativeQueryRef": "district_ar",
+              "displayName": "District"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Deals"
+                }
+              },
+              "queryRef": "_Measures.Deals",
+              "nativeQueryRef": "Deals",
+              "displayName": "Deals"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median Price per m² (30+ deals)"
+                }
+              },
+              "queryRef": "_Measures.Median Price per m² (30+ deals)",
+              "nativeQueryRef": "Median Price per m² (30+ deals)",
+              "displayName": "Median SAR/m²"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Median Price per m² YoY % (30+ deals)"
+                }
+              },
+              "queryRef": "_Measures.Median Price per m² YoY % (30+ deals)",
+              "nativeQueryRef": "Median Price per m² YoY % (30+ deals)",
+              "displayName": "SAR/m² YoY*"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Value (SAR bn)"
+                }
+              },
+              "queryRef": "_Measures.Total Value (SAR bn)",
+              "nativeQueryRef": "Total Value (SAR bn)",
+              "displayName": "Value (SAR bn)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Median Price per m² (30+ deals)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    }
+  }
+}

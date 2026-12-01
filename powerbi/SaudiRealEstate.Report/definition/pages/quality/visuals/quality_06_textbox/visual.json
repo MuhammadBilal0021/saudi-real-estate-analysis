@@ -1,0 +1,147 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "quality_06_textbox",
+  "position": {
+    "x": 24,
+    "y": 680,
+    "z": 6000,
+    "width": 1872,
+    "height": 376,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Method",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "14pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Pipeline: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "25 raw MOJ CSV files → DuckDB SQL (types, two date formats, 33 region spellings → 13 regions, Arabic spelling variants merged, de-duplication) → Parquet → Power BI. An independent pandas recount matches the SQL output within 0.06% for every year × region.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Outliers (flagged, not deleted): ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "multi-parcel deals that repeat the full price on each parcel (≥ SAR 10M; ~148 bn SAR of double-counted value removed), areas ≤ 10 m², and price per m² outside 1.5 × IQR per city, class and year. Price measures exclude outliers; counts and value include every real deal.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Caveats: ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#0B6E4F",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "2025 Q2 not published; 2023 volumes fall ~35% vs 2021 (market slowdown or collection change); 2026 Q1 may be incomplete and is excluded from YoY; price per m² mixes land and buildings, so use the official index for price trends.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F2933"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Sources: Ministry of Justice, REGA, KAPSARC (GASTAT index), SAMA — Saudi National Open Data Portal, KSA Open Data License; mirrored by github.com/civillizard/Saudi-Real-Estate-Data.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#52606D"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

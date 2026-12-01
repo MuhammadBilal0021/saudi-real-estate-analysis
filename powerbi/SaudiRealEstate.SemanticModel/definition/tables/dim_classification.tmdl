@@ -1,0 +1,32 @@
+table dim_classification
+	lineageTag: 2b94516d-b1bd-42d3-87b9-e9055b6fa931
+
+	column classification_key
+		dataType: int64
+		isHidden
+		lineageTag: 395bd8dc-d47a-4cf5-95ce-5853be0106f4
+		summarizeBy: none
+		sourceColumn: classification_key
+
+	column classification_en
+		dataType: string
+		lineageTag: 12269291-7966-4734-a02b-206bda9df970
+		sourceColumn: classification_en
+		sortByColumn: sort_order
+
+	column classification_ar
+		dataType: string
+		lineageTag: 21fc0edc-84d3-4a6c-9415-02c89bcda663
+		sourceColumn: classification_ar
+
+	column sort_order
+		dataType: int64
+		isHidden
+		lineageTag: 7d976d3d-049d-4613-8e64-ee8c5be66298
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition dim_classification = m
+		mode: import
+		source = let Source = Parquet.Document(File.Contents(DataFolder & "\dim_classification.parquet")) in Source
+

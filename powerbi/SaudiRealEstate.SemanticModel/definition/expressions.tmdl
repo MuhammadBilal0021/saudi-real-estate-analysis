@@ -1,0 +1,4 @@
+/// Folder containing the Parquet files produced by scripts/run_pipeline.py. Change this one value to run the report on another machine.
+expression DataFolder = "D:\Bilal_projects\saudi-real-estate-analysis\data\clean" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 505eedd5-4046-41f0-9d23-c8e98866b567
+

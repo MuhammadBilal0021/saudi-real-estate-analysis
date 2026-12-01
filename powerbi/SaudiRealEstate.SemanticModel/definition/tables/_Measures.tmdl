@@ -1,0 +1,190 @@
+/// Home table for all report measures.
+table _Measures
+	lineageTag: 033ab291-20aa-404c-9ac3-d1700996d64d
+
+	/// Number of MOJ sale transactions (one row per transaction reference).
+	measure Deals = COUNTROWS ( fact_sales )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: c60621d4-fa23-43cc-8aa9-0c368f97871a
+
+	/// Sum of deal prices. Multi-parcel deals that repeat the full price on each parcel row are counted once.
+	measure 'Total Value (SAR)' = SUM ( fact_sales[value_sar] )
+		formatString: #,0
+		displayFolder: Volume
+		lineageTag: fee346ed-2579-4a96-b9e0-d7572c4e98f8
+
+	/// Total Value in billions of SAR.
+	measure 'Total Value (SAR bn)' = DIVIDE ( [Total Value (SAR)], 1e9 )
+		formatString: #,0.0
+		displayFolder: Volume
+		lineageTag: e44049f3-788b-4964-a69c-783de4bf160a
+
+	measure 'Value YTD (SAR bn)' = TOTALYTD ( [Total Value (SAR bn)], dim_date[date] )
+		formatString: #,0.0
+		displayFolder: Volume
+		lineageTag: 5a2fadf0-3bd2-4077-86e6-697db9bc1e5e
+
+	/// Value in the current location as a share of the Kingdom total (other filters kept).
+	measure 'Share of National Value' = DIVIDE ( [Total Value (SAR)], CALCULATE ( [Total Value (SAR)], REMOVEFILTERS ( dim_location ), REMOVEFILTERS ( dim_region ) ) )
+		formatString: 0.0%
+		displayFolder: Volume
+		lineageTag: 93a929a6-1151-4b04-b138-17139bbd6aae
+
+	/// Median SAR per m², excluding flagged outliers (bulk repeats, tiny areas, outside 1.5×IQR per city/class/year).
+	measure 'Median Price per m²' = CALCULATE ( MEDIAN ( fact_sales[price_per_m2] ), fact_sales[is_outlier] = FALSE () )
+		formatString: #,0
+		displayFolder: Price
+		lineageTag: 7a638c59-933e-4102-a4d8-4fa666fe086f
+
+	/// Median price of a single deal, excluding flagged outliers.
+	measure 'Median Deal Price (SAR)' = CALCULATE ( MEDIAN ( fact_sales[price_sar] ), fact_sales[is_outlier] = FALSE () )
+		formatString: #,0
+		displayFolder: Price
+		lineageTag: 68ce1e05-36b8-432e-b6d6-9598dc64f089
+
+	/// Year-on-year change in deals for the selected year (2025 when no year is selected; blank when several years are selected), using only quarters published in both years and excluding the provisional latest quarter.
+	measure 'Deals YoY %' =
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
+			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
+			VAR Cur = CALCULATE ( [Deals], CompDates )
+			VAR Prev = CALCULATE ( [Deals], SAMEPERIODLASTYEAR ( CompDates ) )
+			RETURN IF ( NOT ISBLANK ( Y ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: 20ff4e68-8aba-40dd-90da-0041e13dcfef
+
+	/// Year-on-year value change for the selected year (2025 when no year is selected; blank when several are), comparable quarters only.
+	measure 'Value YoY %' =
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
+			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
+			VAR Cur = CALCULATE ( [Total Value (SAR)], CompDates )
+			VAR Prev = CALCULATE ( [Total Value (SAR)], SAMEPERIODLASTYEAR ( CompDates ) )
+			RETURN IF ( NOT ISBLANK ( Y ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: 846acdab-6218-47bd-a16e-08191040624c
+
+	/// Year-on-year change in median price per m² for the selected year (2025 when no year is selected; blank when several are), comparable quarters only.
+	measure 'Median Price per m² YoY %' =
+			VAR Y = IF ( HASONEVALUE ( dim_date[year] ), VALUES ( dim_date[year] ), IF ( ISFILTERED ( dim_date[year] ), BLANK (), 2025 ) )
+			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
+			VAR Cur = CALCULATE ( [Median Price per m²], CompDates )
+			VAR Prev = CALCULATE ( [Median Price per m²], SAMEPERIODLASTYEAR ( CompDates ) )
+			RETURN IF ( NOT ISBLANK ( Y ) && NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: 5aad6472-2ac4-40b0-9205-d4c781f2081d
+
+	/// Compound annual growth of median price per m² from 2020 to 2025 (ignores date filters).
+	measure 'Price CAGR 2020–2025' =
+			VAR P0 = CALCULATE ( [Median Price per m²], REMOVEFILTERS ( dim_date ), dim_date[year] = 2020 )
+			VAR P1 = CALCULATE ( [Median Price per m²], REMOVEFILTERS ( dim_date ), dim_date[year] = 2025 )
+			RETURN IF ( P0 > 0 && NOT ISBLANK ( P1 ), ( P1 / P0 ) ^ ( 1 / 5 ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: c9d53694-af6b-46d9-ab07-3ad05a29616c
+
+	measure 'City Rank by Value' = IF ( HASONEVALUE ( dim_location[city_en] ), RANKX ( ALLSELECTED ( dim_location[city_en] ), [Total Value (SAR)] ) )
+		formatString: 0
+		displayFolder: Ranking
+		lineageTag: 8aea61c4-0966-4bde-9db8-8f320d915783
+
+	/// Residential deals only. For cities with ≥500 clean residential deals in both 2021 and 2025 and a 2021 median residential price/m² below the national median: annual growth of that median 2021→2025. Blank otherwise.
+	measure 'Emerging City Score' =
+			VAR D21 = CALCULATE ( [Deals], REMOVEFILTERS ( dim_date ), dim_date[year] = 2021, fact_sales[is_outlier] = FALSE (), REMOVEFILTERS ( dim_classification ), dim_classification[classification_en] = "Residential" )
+			VAR D25 = CALCULATE ( [Deals], REMOVEFILTERS ( dim_date ), dim_date[year] = 2025, fact_sales[is_outlier] = FALSE (), REMOVEFILTERS ( dim_classification ), dim_classification[classification_en] = "Residential" )
+			VAR P21 = CALCULATE ( [Median Price per m²], REMOVEFILTERS ( dim_date ), dim_date[year] = 2021, REMOVEFILTERS ( dim_classification ), dim_classification[classification_en] = "Residential" )
+			VAR P25 = CALCULATE ( [Median Price per m²], REMOVEFILTERS ( dim_date ), dim_date[year] = 2025, REMOVEFILTERS ( dim_classification ), dim_classification[classification_en] = "Residential" )
+			VAR National21 = CALCULATE ( [Median Price per m²], REMOVEFILTERS ( dim_date ), REMOVEFILTERS ( dim_location ), REMOVEFILTERS ( dim_region ), dim_date[year] = 2021, REMOVEFILTERS ( dim_classification ), dim_classification[classification_en] = "Residential" )
+			RETURN IF ( HASONEVALUE ( dim_location[city_en] ) && D21 >= 500 && D25 >= 500 && P21 < National21, ( P25 / P21 ) ^ ( 1 / 4 ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Ranking
+		lineageTag: b70d1481-1ac3-4a69-8ce7-b4886e85a985
+
+	/// New residential mortgages to individuals by banks (SAMA table 12f).
+	measure 'New Mortgage Finance (SAR bn)' = DIVIDE ( CALCULATE ( SUM ( fact_mortgages_q[value] ), fact_mortgages_q[measure] = "new_finance_sar_mn", fact_mortgages_q[segment] = "Total" ), 1000 )
+		formatString: #,0.0
+		displayFolder: Context
+		lineageTag: c95f9af8-80d4-438a-beef-7cb5659e1724
+
+	/// Number of new residential mortgage contracts (SAMA table 12f).
+	measure 'New Mortgage Contracts' = CALCULATE ( SUM ( fact_mortgages_q[value] ), fact_mortgages_q[measure] = "new_contracts" )
+		formatString: #,0
+		displayFolder: Context
+		lineageTag: 028aef05-3629-44c2-8d58-c52863e4a7d3
+
+	/// Bank real-estate loan stock at the end of the latest quarter in context (SAMA table 12e).
+	measure 'Bank RE Loans Outstanding (SAR bn)' =
+			VAR LastQ = CALCULATE ( MAX ( fact_mortgages_q[quarter_start] ), fact_mortgages_q[measure] = "loans_outstanding_sar_mn" )
+			RETURN DIVIDE ( CALCULATE ( SUM ( fact_mortgages_q[value] ), fact_mortgages_q[measure] = "loans_outstanding_sar_mn", fact_mortgages_q[segment] = "Total", fact_mortgages_q[quarter_start] = LastQ ), 1000 )
+		formatString: #,0.0
+		displayFolder: Context
+		lineageTag: d6d96fa9-7449-45d9-aa0c-41e24244f2e5
+
+	/// GASTAT real estate price index via KAPSARC, 2023 = 100. Kingdom level unless a region is selected.
+	measure 'Price Index (2023=100)' =
+			IF (
+			    ISFILTERED ( dim_region[region_en] ),
+			    CALCULATE ( AVERAGE ( fact_price_index_q[index_value] ), fact_price_index_q[base_year] = 2023 ),
+			    CALCULATE ( AVERAGE ( fact_price_index_q[index_value] ), fact_price_index_q[base_year] = 2023, fact_price_index_q[region_en] = "Kingdom" )
+			)
+		formatString: #,0.0
+		displayFolder: Context
+		lineageTag: fa55bac3-05af-4c3c-b35f-54d33cf7181f
+
+	measure 'Price Index YoY %' =
+			VAR Cur = [Price Index (2023=100)]
+			VAR Prev = CALCULATE ( [Price Index (2023=100)], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+			RETURN IF ( NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Context
+		lineageTag: f63b9d67-5316-48a5-bcdd-ccd092be8b31
+
+	/// Long-run national index 2014–2024, 2014 = 100.
+	measure 'National Price Index (2014=100)' = CALCULATE ( AVERAGE ( fact_price_index_q[index_value] ), fact_price_index_q[base_year] = 2014, fact_price_index_q[item] = "General index", fact_price_index_q[region_en] = "Kingdom" )
+		formatString: #,0.0
+		displayFolder: Context
+		lineageTag: 216b94a6-8fb1-4545-98af-f8abeb2b5b84
+
+	/// Deal-weighted average residential rent as published by REGA (annual SAR).
+	measure 'Avg Residential Rent (SAR)' =
+			VAR R = FILTER ( fact_rent, fact_rent[segment] = "Residential" && fact_rent[deals] > 0 )
+			RETURN DIVIDE ( SUMX ( R, fact_rent[deals] * fact_rent[avg_rent_sar] ), SUMX ( R, fact_rent[deals] ) )
+		formatString: #,0
+		displayFolder: Context
+		lineageTag: d4ed4ca6-c269-4936-b8d5-149bd9a93e0e
+
+	/// Share of deals flagged as outliers and excluded from price measures.
+	measure 'Outlier Rate' = DIVIDE ( CALCULATE ( [Deals], fact_sales[is_outlier] = TRUE () ), [Deals] )
+		formatString: 0.0%
+		displayFolder: Quality
+		lineageTag: 61e6483d-1bc8-4753-aefe-44b826787400
+
+	measure 'Clean Deals' = CALCULATE ( [Deals], fact_sales[is_outlier] = FALSE () )
+		formatString: #,0
+		displayFolder: Quality
+		lineageTag: ec3642ec-37a7-43e6-96b0-c7efd1617f6d
+
+	/// Median price per m², shown only where there are at least 30 clean deals, so rankings aren't topped by one-off sales.
+	measure 'Median Price per m² (30+ deals)' = IF ( [Clean Deals] >= 30, [Median Price per m²] )
+		formatString: #,0
+		displayFolder: Price
+		lineageTag: fda5ae2a-8c58-4bb6-a230-a7bb05fd2723
+
+	/// Price per m² YoY change, shown only where there are at least 30 clean deals.
+	measure 'Median Price per m² YoY % (30+ deals)' = IF ( [Clean Deals] >= 30, [Median Price per m² YoY %] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: 176a7945-353d-4b10-b4ce-1a6fda90033d
+
+	column x
+		isHidden
+		lineageTag: 1bb9a0ba-9f12-4387-baf5-dac7395c2689
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("x", BLANK())
+
