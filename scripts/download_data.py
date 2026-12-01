@@ -8,16 +8,24 @@ Usage:  python scripts/download_data.py [--force]
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import shutil
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BASE_URL = "https://raw.githubusercontent.com/civillizard/Saudi-Real-Estate-Data/main/"
+# Pinned to one commit of the mirror so a rebuild reproduces the published
+# numbers. Every file is checked against data/reference/source_manifest.csv
+# (git blob SHA-1 per file). To move to newer data: change the commit, rerun
+# with --update-manifest, rerun the pipeline and tests, and update the README.
+SOURCE_COMMIT = "b3530b678e479d825223b3c8d1e932fa50d85e4f"  # 2026-09-14
+BASE_URL = f"https://raw.githubusercontent.com/civillizard/Saudi-Real-Estate-Data/{SOURCE_COMMIT}/"
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 REFERENCE_DIR = ROOT / "data" / "reference"
+MANIFEST = REFERENCE_DIR / "source_manifest.csv"
 
 # Two quarters are stored gzipped in the source repository.
 _GZ_QUARTERS = {(2020, 4), (2021, 1)}
@@ -59,13 +67,42 @@ def _fetch(url: str, dest: Path) -> None:
     tmp.replace(dest)
 
 
-def download_all(dest: Path = RAW_DIR, force: bool = False) -> list[Path]:
-    """Download every file in SOURCE_FILES into dest/<same relative path>."""
+def git_blob_sha1(path: Path) -> str:
+    """The SHA-1 git uses for a file's content (comparable with the GitHub tree API)."""
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
+
+
+def verify(path: Path, expected_sha: str) -> None:
+    actual = git_blob_sha1(path)
+    if actual != expected_sha:
+        raise ValueError(f"{path.name}: checksum {actual} does not match the manifest ({expected_sha})")
+
+
+def load_manifest() -> dict[str, str]:
+    with open(MANIFEST, encoding="utf-8", newline="") as fh:
+        return {row["path"]: row["git_blob_sha1"] for row in csv.DictReader(fh)}
+
+
+def write_manifest(dest: Path = RAW_DIR) -> None:
+    with open(MANIFEST, "w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["path", "git_blob_sha1"])
+        for rel in SOURCE_FILES:
+            w.writerow([rel, git_blob_sha1(dest / rel)])
+
+
+def download_all(dest: Path = RAW_DIR, force: bool = False, check: bool = True) -> list[Path]:
+    """Download every file in SOURCE_FILES into dest/<same relative path> and
+    verify it against the manifest."""
+    manifest = load_manifest() if check else {}
     paths = []
     for rel in SOURCE_FILES:
         target = dest / rel
         if force or not target.exists():
             _fetch(BASE_URL + urllib.parse.quote(rel), target)
+        if check:
+            verify(target, manifest[rel])
         paths.append(target)
     REFERENCE_DIR.mkdir(parents=True, exist_ok=True)
     ref = REFERENCE_DIR / "region_mapping.csv"
@@ -75,6 +112,9 @@ def download_all(dest: Path = RAW_DIR, force: bool = False) -> list[Path]:
 
 
 if __name__ == "__main__":
-    got = download_all(force="--force" in sys.argv)
+    updating = "--update-manifest" in sys.argv
+    got = download_all(force="--force" in sys.argv, check=not updating)
+    if updating:
+        write_manifest()
     total = sum(p.stat().st_size for p in got)
     print(f"{len(got)} files, {total / 1e6:.0f} MB in {RAW_DIR}")

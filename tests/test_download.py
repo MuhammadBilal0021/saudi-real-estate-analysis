@@ -30,10 +30,40 @@ def test_download_is_idempotent(tmp_path, monkeypatch):
 
     monkeypatch.setattr(dd, "_fetch", fake_fetch)
     monkeypatch.setattr(dd, "REFERENCE_DIR", tmp_path / "ref")
-    dd.download_all(tmp_path / "raw")
+    dd.download_all(tmp_path / "raw", check=False)
     first = len(calls)
     assert first == len(dd.SOURCE_FILES)
-    dd.download_all(tmp_path / "raw")
+    dd.download_all(tmp_path / "raw", check=False)
     assert len(calls) == first
-    dd.download_all(tmp_path / "raw", force=True)
+    dd.download_all(tmp_path / "raw", force=True, check=False)
     assert len(calls) == 2 * first
+
+
+def test_base_url_pinned_to_commit():
+    import re
+    assert re.search(r"/[0-9a-f]{40}/$", dd.BASE_URL), dd.BASE_URL
+
+
+def test_manifest_covers_every_source_file():
+    manifest = dd.load_manifest()
+    assert set(manifest) == set(dd.SOURCE_FILES)
+    assert all(len(h) == 40 for h in manifest.values())
+
+
+def test_verify_rejects_changed_file(tmp_path):
+    import pytest
+    f = tmp_path / "x.csv"
+    f.write_bytes(b"hello")
+    good = dd.git_blob_sha1(f)
+    dd.verify(f, good)                     # passes
+    f.write_bytes(b"hello!")
+    with pytest.raises(ValueError, match="x.csv"):
+        dd.verify(f, good)
+
+
+def test_downloaded_files_match_manifest():
+    manifest = dd.load_manifest()
+    for rel, sha in manifest.items():
+        path = dd.RAW_DIR / rel
+        if path.exists():
+            dd.verify(path, sha)
