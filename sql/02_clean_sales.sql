@@ -26,6 +26,17 @@ CREATE OR REPLACE TABLE region_map AS
 SELECT DISTINCT trim(variant) AS variant, canonical_ar AS region_ar, canonical_en AS region_en
 FROM read_csv('${REF}/region_mapping.csv', header = true, all_varchar = true);
 
+-- Region match key: normalised letters and no "region" prefix (منطقة / المنطقة),
+-- so spellings that are not in the mapping file yet (e.g. 'منطقه الرياض',
+-- 'الشرقيه') still resolve. A region that still doesn't match is rejected
+-- with reason 'unknown_region', and a test requires that count to be zero.
+CREATE OR REPLACE MACRO region_key(s) AS regexp_replace(ar_key(s), '^(المنطقه|منطقه)\s+', '');
+
+CREATE OR REPLACE TABLE region_keys AS
+SELECT DISTINCT region_key(name) AS region_key, region_en, region_ar
+FROM (SELECT variant AS name, region_en, region_ar FROM region_map
+      UNION ALL SELECT region_ar, region_en, region_ar FROM region_map);
+
 CREATE OR REPLACE TEMP TABLE sales_unioned AS
 SELECT
     trim("الرقم المرجعي للصفقة")                                        AS ref_text,
@@ -68,7 +79,7 @@ SELECT
         WHEN m.region_en IS NULL                    THEN 'unknown_region'
     END AS reject_reason
 FROM sales_unioned u
-LEFT JOIN region_map m ON m.variant = u.region_raw;
+LEFT JOIN region_keys m ON m.region_key = region_key(u.region_raw);
 
 CREATE OR REPLACE TABLE clean_sales_rejects AS
 SELECT * FROM sales_checked WHERE reject_reason IS NOT NULL;

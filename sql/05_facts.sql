@@ -112,4 +112,4 @@ SELECT
     r.avg_rent_sar,
     r.source_file
 FROM r
-LEFT JOIN region_map m ON m.variant = r.region_raw;
+LEFT JOIN region_keys m ON m.region_key = region_key(r.region_raw);

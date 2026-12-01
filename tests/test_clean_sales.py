@@ -80,3 +80,15 @@ def test_row_loss_under_half_percent(con):
 def test_city_of_prefix_merged(con):
     # 'مدينة المدينة المنورة' (1,380 rows) is the same city as 'المدينة المنورة'
     assert scalar(con, "select count(*) from clean_sales where city_ar like 'مدينة %'") == 0
+
+
+def test_no_rows_rejected_for_unknown_region(con):
+    assert scalar(con, "select count(*) from clean_sales_rejects where reject_reason = 'unknown_region'") == 0
+
+
+def test_region_lookup_tolerates_unseen_spellings(con):
+    # Spellings not in region_mapping.csv must still resolve via the normalised key.
+    for spelling, expected in [("منطقه الرياض", "Riyadh"), ("الشرقيه", "Eastern Province"),
+                               ("المنطقة الشرقيه", "Eastern Province"), ("منطقة المدينه المنوره", "Madinah")]:
+        got = con.execute("select region_en from region_keys where region_key = region_key(?)", [spelling]).fetchall()
+        assert got == [(expected,)], (spelling, got)

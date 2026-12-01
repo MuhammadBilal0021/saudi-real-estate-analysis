@@ -17,3 +17,12 @@ def test_recount_is_independent_of_duckdb():
     src = (ROOT / "scripts" / "validate.py").read_text(encoding="utf-8")
     recount_src = src.split("def recount_raw")[1].split("\ndef ")[0]
     assert "duckdb" not in recount_src
+
+
+def test_recount_region_mapping_fails_loudly_on_unknown():
+    import pandas as pd
+    import pytest
+    mapped = validate.map_regions(pd.Series(["منطقه الرياض", "الشرقيه"]))
+    assert list(mapped) == ["Riyadh", "Eastern Province"]
+    with pytest.raises(ValueError, match="Atlantis"):
+        validate.map_regions(pd.Series(["منطقة الرياض", "Atlantis"]))

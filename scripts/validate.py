@@ -43,6 +43,35 @@ def _read(path: Path, columns: dict[str, str], date_format: str) -> pd.DataFrame
     return df
 
 
+_LETTERS = str.maketrans({"ة": "ه", "ى": "ي", "أ": "ا", "إ": "ا", "آ": "ا", "ـ": None})
+
+
+def _region_key(name: str) -> str:
+    key = " ".join(str(name).translate(_LETTERS).split())
+    for prefix in ("المنطقه ", "منطقه "):
+        if key.startswith(prefix):
+            key = key[len(prefix):]
+    return key
+
+
+def map_regions(regions: pd.Series) -> pd.Series:
+    """Map raw region spellings to the 13 English region names.
+
+    Raises ValueError naming any spelling that can't be mapped, instead of
+    silently dropping those rows (which would hide them from validation).
+    """
+    mapping = pd.read_csv(ROOT / "data" / "reference" / "region_mapping.csv", dtype=str)
+    lookup = {}
+    for variant, canonical_ar, canonical_en in mapping[["variant", "canonical_ar", "canonical_en"]].itertuples(index=False):
+        lookup[_region_key(variant)] = canonical_en
+        lookup[_region_key(canonical_ar)] = canonical_en
+    keys = regions.map(_region_key)
+    unknown = sorted(set(regions[~keys.isin(lookup)]))
+    if unknown:
+        raise ValueError(f"Unmapped region spellings: {unknown}")
+    return keys.map(lookup)
+
+
 def recount_raw(raw_dir: Path) -> pd.DataFrame:
     """Deals and summed price per (year, region_en), straight from the raw CSVs."""
     frames = []
@@ -53,11 +82,8 @@ def recount_raw(raw_dir: Path) -> pd.DataFrame:
             frames.append(_read(path, _STANDARD, "%Y/%m/%d"))
     sales = pd.concat(frames, ignore_index=True)
 
-    mapping = pd.read_csv(ROOT / "data" / "reference" / "region_mapping.csv", dtype=str)
-    region_en = dict(zip(mapping["variant"].str.strip(), mapping["canonical_en"]))
-    sales["region_en"] = sales["region"].map(region_en)
-
-    sales = sales.dropna(subset=["ref", "date", "price", "region_en"])
+    sales = sales.dropna(subset=["ref", "date", "price"])
+    sales["region_en"] = map_regions(sales["region"])
     sales = sales.drop_duplicates(subset="ref")
     sales["year"] = sales["date"].dt.year
     return (sales.groupby(["year", "region_en"], as_index=False)
