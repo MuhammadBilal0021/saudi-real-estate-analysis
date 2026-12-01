@@ -71,7 +71,7 @@ table _Measures
 			VAR CompDates = CALCULATETABLE ( VALUES ( dim_date[date] ), dim_date[comparable_yoy] = TRUE (), dim_date[year] = Y )
 			VAR Cur = CALCULATE ( [Median Price per m²], CompDates )
 			VAR Prev = CALCULATE ( [Median Price per m²], SAMEPERIODLASTYEAR ( CompDates ) )
-			RETURN DIVIDE ( Cur - Prev, Prev )
+			RETURN IF ( NOT ISBLANK ( Cur ), DIVIDE ( Cur - Prev, Prev ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Growth
 		lineageTag: 5aad6472-2ac4-40b0-9205-d4c781f2081d
@@ -165,6 +165,18 @@ table _Measures
 		formatString: #,0
 		displayFolder: Quality
 		lineageTag: ec3642ec-37a7-43e6-96b0-c7efd1617f6d
+
+	/// Median price per m², shown only where there are at least 30 clean deals, so rankings aren't topped by one-off sales.
+	measure 'Median Price per m² (30+ deals)' = IF ( [Clean Deals] >= 30, [Median Price per m²] )
+		formatString: #,0
+		displayFolder: Price
+		lineageTag: fda5ae2a-8c58-4bb6-a230-a7bb05fd2723
+
+	/// Price per m² YoY change, shown only where there are at least 30 clean deals.
+	measure 'Median Price per m² YoY % (30+ deals)' = IF ( [Clean Deals] >= 30, [Median Price per m² YoY %] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth
+		lineageTag: 176a7945-353d-4b10-b4ce-1a6fda90033d
 
 	column x
 		isHidden

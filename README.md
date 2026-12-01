@@ -61,7 +61,7 @@ and was checked in both Power BI and DuckDB.
         │                                                         │
         │  sql/06_export                                          └── tests/ (55 pytest checks)
         ▼
- Parquet star schema ──► Power BI model (22 DAX measures, TMDL) ──► 6-page report (PBIR, built by scripts/build_report.py)
+ Parquet star schema ──► Power BI model (24 DAX measures, TMDL) ──► 6-page report (PBIR, built by scripts/build_report.py)
         ▲
         └── notebooks/01_explore_and_validate.ipynb  (EDA + independent pandas recount)
 ```

@@ -128,7 +128,8 @@ def header(page: Page, title: str, subtitle: str, slicers: bool = True):
 
 def card(page: Page, x, y, w, h, m: str, label: str, colour_hex: str = GREEN):
     page.add("card", x, y, w, h, query=roles(Values=[proj(measure(m), label)]),
-             objects={"labels": [{"properties": {"color": colour(colour_hex), "fontSize": num(30)}}],
+             objects={"labels": [{"properties": {"color": colour(colour_hex), "fontSize": num(30),
+                                                 "labelDisplayUnits": num(1)}}],
                       "categoryLabels": [{"properties": {"show": TRUE, "color": colour(GREY), "fontSize": num(11)}}]})
 
 
@@ -251,11 +252,11 @@ def districts() -> Page:
     p.add("tableEx", M + 900 + G, top, W - 2 * M - 900 - G, H - top - M,
           query=roles(Values=[proj(column("dim_location", "district_ar"), "District"),
                               proj(measure("Deals"), "Deals"),
-                              proj(measure("Median Price per m²"), "Median SAR/m²"),
-                              proj(measure("Median Price per m² YoY %"), "SAR/m² YoY*"),
+                              proj(measure("Median Price per m² (30+ deals)"), "Median SAR/m²"),
+                              proj(measure("Median Price per m² YoY % (30+ deals)"), "SAR/m² YoY*"),
                               proj(measure("Total Value (SAR bn)"), "Value (SAR bn)")]),
-          sort=[{"field": measure("Median Price per m²"), "direction": "Descending"}],
-          title="Districts by median price per m²")
+          sort=[{"field": measure("Median Price per m² (30+ deals)"), "direction": "Descending"}],
+          title="Districts by median price per m² (districts with 30+ clean deals)")
     return p
 
 
